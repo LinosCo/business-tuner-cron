@@ -47,7 +47,7 @@ on:
     # un giro saltato). Restano entrambi richiamabili a mano da
     # workflow_dispatch.
     - cron: '*/15 * * * *'
-    - cron: '0 */6 * * *'  # Every 6h — signal ingestion full + ET visit ingest
+    - cron: '0 */6 * * *'  # Every 6h — signal ingestion full + ET visit ingest + visibilità programmata + regia della ricerca
 
     # ── Daily Jobs ────────────────────────────────────────────────────────
     - cron: '0 0 * * *'    # 00:00 UTC — reset credits
@@ -126,6 +126,7 @@ on:
           - st-sync-insights
           - st-serp-monitoring
           - st-visibility-scheduled
+          - st-regia-ricerca
           - st-market-themes
           - st-kb-growth
           - st-tip-verify
@@ -1429,6 +1430,28 @@ jobs:
               -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
               "${{ secrets.ST_DEPLOY_URL }}/api/cron/visibility-scheduled"
 
+  st-regia-ricerca:
+    needs: st-cron-preflight
+    if: >-
+      (github.event_name == 'workflow_dispatch' && (github.event.inputs.job == 'st-regia-ricerca' || github.event.inputs.job == 'all'))
+      || (github.event.schedule == '0 */6 * * *'
+          && needs.st-cron-preflight.outputs.all != 'true'
+          && !contains(fromJson(needs.st-cron-preflight.outputs.paused), 'market'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: { group: cron-st-regia-ricerca, cancel-in-progress: false }
+    steps:
+      - name: Regia della ricerca (giri programmati e approvazione per regola)
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 8
+          max_attempts: 2
+          retry_wait_seconds: 60
+          command: |
+            curl ${CURL_OPTS} \
+              -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+              "${{ secrets.ST_DEPLOY_URL }}/api/cron/regia-ricerca"
+
   st-kb-growth:
     needs: st-cron-preflight
     if: >-
@@ -1603,6 +1626,7 @@ jobs:
       - st-cms-generate-suggestions
       - st-serp-monitoring
       - st-visibility-scheduled
+      - st-regia-ricerca
       - st-market-themes
       - st-kb-growth
       - st-reset-monthly-counters
