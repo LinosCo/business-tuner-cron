@@ -6,25 +6,28 @@ on:
     - cron: "0 18 * * 0"
   workflow_dispatch: {}   # esecuzione manuale (per test dal tab Actions)
 
+permissions:
+  contents: read
+
 jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
 
       - name: Installa Chrome
         id: chrome
-        uses: browser-actions/setup-chrome@v1
+        uses: browser-actions/setup-chrome@c785b87e244131f27c9f19c1a33e2ead956ab7ce # v1.7.3
 
       - name: Installa dipendenze Python
         run: pip install --quiet requests
 
       - name: Installa Claude Code CLI
-        run: npm install -g @anthropic-ai/claude-code
+        run: npm install -g @anthropic-ai/claude-code@2.1.358
 
       - name: Genera piano + grafiche e invia su Telegram
         env:
@@ -35,13 +38,15 @@ jobs:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
         run: python weekly-content/generate.py --posts 4
 
-      - name: Salva gli output come artifact (scaricabili dal tab Actions)
-        if: always()
-        uses: actions/upload-artifact@v4
+      # Il repository e' pubblico e gli artifact li scarica chiunque: il piano arriva su Telegram, qui si salva solo
+      # quando qualcosa e' andato storto e per pochi giorni.
+      - name: Salva gli output come artifact se la generazione o l'invio falliscono
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: piano-editoriale
           path: weekly-content/output
-          retention-days: 90
+          retention-days: 3
 
       - name: Notifica fallimento su Telegram
         if: failure()

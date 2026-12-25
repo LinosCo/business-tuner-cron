@@ -159,8 +159,13 @@ on:
           - ct-dispatch-scheduled
           - ct-cleanup-media-uploads
 
+# Nessun passo usa il token di GitHub: solo curl verso le app e verso Slack.
+permissions: {}
+
 env:
-  CURL_OPTS: '--fail --silent --show-error --max-time 300'
+  # Il repository e' pubblico e lo sono anche i log: il corpo delle risposte (che puo' contenere nomi, id o messaggi
+  # d'errore) non si stampa, si stampa solo il codice HTTP. Per il dettaglio si guardano i log dell'app su Railway.
+  CURL_OPTS: '--fail --silent --show-error --max-time 300 --output /dev/null --write-out HTTP_%{http_code}\n'
 
 jobs:
   # ═══════════════════════════════════════════════════════════════════════
@@ -238,7 +243,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Dispatch Scheduled (ST)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 4
           max_attempts: 3
@@ -283,7 +288,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Assessment Maintenance (ST)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 2
@@ -315,7 +320,7 @@ jobs:
       cancel-in-progress: true
     steps:
       - name: Dispatch Scheduled (CT)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 4
           max_attempts: 3
@@ -351,7 +356,7 @@ jobs:
     concurrency: { group: cron-ct-cleanup-media-uploads, cancel-in-progress: false }
     steps:
       - name: Cleanup Orphan Media Uploads (CT)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 2
@@ -377,7 +382,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Signal Classify Retry
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 4
           max_attempts: 3
@@ -405,7 +410,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Signal Ingestion Proactive
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 14
           max_attempts: 2
@@ -432,7 +437,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Signal Ingestion Full
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 14
           max_attempts: 2
@@ -456,7 +461,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: ET → ST visit ingestion
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 4
           max_attempts: 3
@@ -481,7 +486,7 @@ jobs:
     concurrency: { group: cron-st-reset-credits, cancel-in-progress: false }
     steps:
       - name: Reset Credits
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 4
           max_attempts: 3
@@ -502,7 +507,7 @@ jobs:
     concurrency: { group: cron-bt-expire-trials, cancel-in-progress: false }
     steps:
       - name: Expire Trials (BT — billing V2)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 4
           max_attempts: 3
@@ -522,7 +527,7 @@ jobs:
     concurrency: { group: cron-st-idempotency-cleanup, cancel-in-progress: false }
     steps:
       - name: Idempotency Cleanup
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 4
           max_attempts: 3
@@ -545,7 +550,7 @@ jobs:
     concurrency: { group: cron-bt-audit-retention-cleanup, cancel-in-progress: false }
     steps:
       - name: Audit Retention Cleanup (BT)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 4
           max_attempts: 3
@@ -575,7 +580,7 @@ jobs:
     concurrency: { group: cron-bt-activity-overdue, cancel-in-progress: false }
     steps:
       - name: Activity Overdue Reminders (BT)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 3
@@ -612,7 +617,7 @@ jobs:
     concurrency: { group: cron-bt-source-cadence-reminder, cancel-in-progress: false }
     steps:
       - name: Source Cadence Reminders (BT)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 3
@@ -648,7 +653,7 @@ jobs:
     concurrency: { group: cron-bt-context-assembly-prune, cancel-in-progress: false }
     steps:
       - name: Context Assembly Prune (BT)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 3
@@ -689,7 +694,7 @@ jobs:
     concurrency: { group: cron-bt-periodic-reading, cancel-in-progress: false }
     steps:
       - name: Periodic Reading Ready (BT)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 3
@@ -740,7 +745,7 @@ jobs:
     concurrency: { group: cron-bt-governance-emails, cancel-in-progress: true }
     steps:
       - name: Governance Emails (BT)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 4
           max_attempts: 3
@@ -782,7 +787,7 @@ jobs:
     concurrency: { group: cron-bt-assistant-run, cancel-in-progress: true }
     steps:
       - name: Assistant Run safety net (BT)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 4
           max_attempts: 3
@@ -811,7 +816,7 @@ jobs:
     concurrency: { group: cron-bt-kb-extract-followup, cancel-in-progress: true }
     steps:
       - name: KB Extract Followup (BT)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 4
           max_attempts: 3
@@ -850,7 +855,7 @@ jobs:
     concurrency: { group: cron-bt-observed-relations, cancel-in-progress: false }
     steps:
       - name: Observed Relations (BT)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 14
           max_attempts: 2
@@ -888,7 +893,7 @@ jobs:
     concurrency: { group: cron-bt-assistant-review, cancel-in-progress: false }
     steps:
       - name: Assistant Review (BT)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 3
@@ -910,7 +915,7 @@ jobs:
     concurrency: { group: cron-st-aggregate-chatbot-analytics, cancel-in-progress: false }
     steps:
       - name: Aggregate Chatbot Analytics
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 2
@@ -932,7 +937,7 @@ jobs:
     concurrency: { group: cron-st-backup-db, cancel-in-progress: false }
     steps:
       - name: Database Backup
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 14
           max_attempts: 2
@@ -954,7 +959,7 @@ jobs:
     concurrency: { group: cron-st-cms-sync-analytics, cancel-in-progress: false }
     steps:
       - name: CMS Sync Analytics
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 14
           max_attempts: 2
@@ -976,7 +981,7 @@ jobs:
     concurrency: { group: cron-st-run-all, cancel-in-progress: false }
     steps:
       - name: Run-all (lifecycle + breach + performance)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 28
           max_attempts: 2
@@ -998,7 +1003,7 @@ jobs:
     concurrency: { group: cron-st-performance-snapshot, cancel-in-progress: false }
     steps:
       - name: Performance Snapshot
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 2
@@ -1020,7 +1025,7 @@ jobs:
     concurrency: { group: cron-st-check-alerts, cancel-in-progress: false }
     steps:
       - name: Check Alerts
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 2
@@ -1042,7 +1047,7 @@ jobs:
     concurrency: { group: cron-st-interview-quality-alerts, cancel-in-progress: false }
     steps:
       - name: Interview Quality Alerts
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 2
@@ -1064,7 +1069,7 @@ jobs:
     concurrency: { group: cron-st-signal-ingestion-trends, cancel-in-progress: false }
     steps:
       - name: Signal Ingestion Trends
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 14
           max_attempts: 2
@@ -1086,7 +1091,7 @@ jobs:
     concurrency: { group: cron-st-tip-verify, cancel-in-progress: false }
     steps:
       - name: Tip Verify
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 14
           max_attempts: 2
@@ -1108,7 +1113,7 @@ jobs:
     concurrency: { group: cron-st-gap-to-content, cancel-in-progress: false }
     steps:
       - name: Gap to Content
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 2
@@ -1130,7 +1135,7 @@ jobs:
     concurrency: { group: cron-st-signal-cleanup, cancel-in-progress: false }
     steps:
       - name: Signal Cleanup
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 2
@@ -1152,7 +1157,7 @@ jobs:
     concurrency: { group: cron-st-tip-retry-failed, cancel-in-progress: false }
     steps:
       - name: Tip Retry Failed
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 14
           max_attempts: 2
@@ -1174,7 +1179,7 @@ jobs:
     concurrency: { group: cron-st-oauth-token-refresh, cancel-in-progress: false }
     steps:
       - name: OAuth Token Refresh
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 2
@@ -1197,7 +1202,7 @@ jobs:
     concurrency: { group: cron-st-breach-deadline-alerts, cancel-in-progress: false }
     steps:
       - name: Breach Deadline Alerts
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 2
@@ -1219,7 +1224,7 @@ jobs:
     concurrency: { group: cron-st-performance-backfill, cancel-in-progress: false }
     steps:
       - name: Performance Backfill
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 14
           max_attempts: 2
@@ -1241,7 +1246,7 @@ jobs:
     concurrency: { group: cron-st-signals-reclassify-pending, cancel-in-progress: false }
     steps:
       - name: Signals Reclassify Pending
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 2
@@ -1263,7 +1268,7 @@ jobs:
     concurrency: { group: cron-st-tip-lifecycle, cancel-in-progress: false }
     steps:
       - name: Tip Lifecycle
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 2
@@ -1290,7 +1295,7 @@ jobs:
     concurrency: { group: cron-st-tip-performance, cancel-in-progress: false }
     steps:
       - name: Tip Performance
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 14
           max_attempts: 2
@@ -1308,7 +1313,7 @@ jobs:
     concurrency: { group: cron-st-signal-ingestion-fast, cancel-in-progress: false }
     steps:
       - name: Signal Ingestion Fast
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 2
@@ -1333,7 +1338,7 @@ jobs:
     concurrency: { group: cron-st-detect-gaps, cancel-in-progress: false }
     steps:
       - name: Detect Knowledge Gaps
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 18
           max_attempts: 2
@@ -1355,7 +1360,7 @@ jobs:
     concurrency: { group: cron-st-sync-insights, cancel-in-progress: false }
     steps:
       - name: Sync Cross-Channel Insights
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 18
           max_attempts: 2
@@ -1376,7 +1381,7 @@ jobs:
     concurrency: { group: cron-st-cms-generate-suggestions, cancel-in-progress: false }
     steps:
       - name: Generate CMS Suggestions
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 18
           max_attempts: 2
@@ -1398,7 +1403,7 @@ jobs:
     concurrency: { group: cron-st-serp-monitoring, cancel-in-progress: false }
     steps:
       - name: SERP Monitoring Scan
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 18
           max_attempts: 2
@@ -1420,7 +1425,7 @@ jobs:
     concurrency: { group: cron-st-visibility-scheduled, cancel-in-progress: false }
     steps:
       - name: Lettura programmata dei modelli (ChatGPT, Claude, Gemini)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 18
           max_attempts: 2
@@ -1442,7 +1447,7 @@ jobs:
     concurrency: { group: cron-st-regia-ricerca, cancel-in-progress: false }
     steps:
       - name: Regia della ricerca (giri programmati e approvazione per regola)
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 8
           max_attempts: 2
@@ -1464,7 +1469,7 @@ jobs:
     concurrency: { group: cron-st-kb-growth, cancel-in-progress: false }
     steps:
       - name: KB Growth
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 18
           max_attempts: 2
@@ -1489,7 +1494,7 @@ jobs:
     concurrency: { group: cron-st-market-themes, cancel-in-progress: false }
     steps:
       - name: Market Themes + Positioning
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 18
           max_attempts: 2
@@ -1514,7 +1519,7 @@ jobs:
     concurrency: { group: cron-st-reset-monthly-counters, cancel-in-progress: false }
     steps:
       - name: Reset Monthly Counters
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 2
@@ -1537,7 +1542,7 @@ jobs:
     concurrency: { group: cron-st-partner-fees, cancel-in-progress: false }
     steps:
       - name: Calculate Partner Fees
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 9
           max_attempts: 2
@@ -1567,7 +1572,7 @@ jobs:
     concurrency: { group: cron-st-training-reviews, cancel-in-progress: false }
     steps:
       - name: Training Reviews
-        uses: nick-fields/retry@v3
+        uses: nick-fields/retry@ce71cc2ab81d554ebbe88c79ab5975992d79ba08 # v3.0.2
         with:
           timeout_minutes: 4
           max_attempts: 3
