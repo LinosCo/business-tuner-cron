@@ -862,10 +862,12 @@ jobs:
           retry_wait_seconds: 30
           command: |
             for giro in 1 2 3 4 5; do
-              risposta=$(curl ${CURL_OPTS} -X POST \
+              # Qui il corpo serve (projectsRemaining), quindi niente CURL_OPTS, che lo butta via. Resta nella variabile:
+              # non si stampa mai, si stampa solo il numero.
+              risposta=$(curl --fail --silent --show-error --max-time 300 -X POST \
                 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-                "${{ secrets.BT_DEPLOY_URL }}/api/cron/observed-relations")
-              restanti=$(printf '%s' "$risposta" | jq -r '.projectsRemaining // 0')
+                "${{ secrets.BT_DEPLOY_URL }}/api/cron/observed-relations") || exit 1
+              restanti=$(printf '%s' "$risposta" | jq -r '.projectsRemaining // 0' 2>/dev/null) || { echo "risposta non leggibile"; exit 1; }
               echo "giro ${giro}: progetti rimasti ${restanti}"
               [ "${restanti}" = "0" ] && break
             done
