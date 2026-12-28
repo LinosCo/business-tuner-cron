@@ -47,7 +47,7 @@ on:
     # un giro saltato). Restano entrambi richiamabili a mano da
     # workflow_dispatch.
     - cron: '*/15 * * * *'
-    - cron: '0 */6 * * *'  # Every 6h — signal ingestion full + ET visit ingest + visibilità programmata + regia della ricerca
+    - cron: '0 */6 * * *'  # Every 6h — ET visit ingest + visibilità programmata + regia della ricerca
 
     # ── Daily Jobs ────────────────────────────────────────────────────────
     - cron: '0 0 * * *'    # 00:00 UTC — reset credits
@@ -58,7 +58,7 @@ on:
     - cron: '30 2 * * *'   # 02:30 UTC — backup DB
     - cron: '0 3 * * *'    # 03:00 UTC — CMS sync analytics
     - cron: '30 3 * * *'   # 03:30 UTC — run-all (tip lifecycle + breach + performance)
-    - cron: '0 4 * * *'    # 04:00 UTC — performance snapshot + check alerts
+    - cron: '0 4 * * *'    # 04:00 UTC — performance snapshot + check alerts + signal ingestion full
     - cron: '30 4 * * *'   # 04:30 UTC — interview quality alerts
     - cron: '0 5 * * *'    # 05:00 UTC — signal ingestion trends
     - cron: '30 5 * * *'   # 05:30 UTC — richiami attivita scadute (BT) + tip performance (ST, dopo lo snapshot delle 04:00)
@@ -426,13 +426,13 @@ jobs:
               "${{ secrets.ST_DEPLOY_URL }}/api/cron/signal-ingestion?mode=proactive"
 
   # ═══════════════════════════════════════════════════════════════════════
-  # Every 6h — signal ingestion FULL + ET visit ingest
+  # Daily 04:00 UTC — signal ingestion FULL (una volta al giorno dal 2026-12-28); every 6h — ET visit ingest
   # ═══════════════════════════════════════════════════════════════════════
   st-signal-ingestion-full:
     needs: st-cron-preflight
     if: >-
       (github.event_name == 'workflow_dispatch' && (github.event.inputs.job == 'st-signal-ingestion-full' || github.event.inputs.job == 'all'))
-      || (github.event.schedule == '0 */6 * * *'
+      || (github.event.schedule == '0 4 * * *'
           && needs.st-cron-preflight.outputs.all != 'true'
           && !contains(fromJson(needs.st-cron-preflight.outputs.paused), 'signals'))
     runs-on: ubuntu-latest
