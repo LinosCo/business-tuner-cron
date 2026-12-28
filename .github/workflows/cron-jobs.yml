@@ -47,7 +47,7 @@ on:
     # un giro saltato). Restano entrambi richiamabili a mano da
     # workflow_dispatch.
     - cron: '*/15 * * * *'
-    - cron: '0 */6 * * *'  # Every 6h — signal ingestion full + ET visit ingest + visibilità programmata + regia della ricerca
+    - cron: '0 */6 * * *'  # Every 6h — ET visit ingest + visibilità programmata + regia della ricerca
 
     # ── Daily Jobs ────────────────────────────────────────────────────────
     - cron: '0 0 * * *'    # 00:00 UTC — reset credits
@@ -58,7 +58,7 @@ on:
     - cron: '30 2 * * *'   # 02:30 UTC — backup DB
     - cron: '0 3 * * *'    # 03:00 UTC — CMS sync analytics
     - cron: '30 3 * * *'   # 03:30 UTC — run-all (tip lifecycle + breach + performance)
-    - cron: '0 4 * * *'    # 04:00 UTC — performance snapshot + check alerts
+    - cron: '0 4 * * *'    # 04:00 UTC — performance snapshot + check alerts + signal ingestion full
     - cron: '30 4 * * *'   # 04:30 UTC — interview quality alerts
     - cron: '0 5 * * *'    # 05:00 UTC — signal ingestion trends
     - cron: '30 5 * * *'   # 05:30 UTC — richiami attivita scadute (BT) + tip performance (ST, dopo lo snapshot delle 04:00)
@@ -165,7 +165,12 @@ permissions: {}
 env:
   # Il repository e' pubblico e lo sono anche i log: il corpo delle risposte (che puo' contenere nomi, id o messaggi
   # d'errore) non si stampa, si stampa solo il codice HTTP. Per il dettaglio si guardano i log dell'app su Railway.
-  CURL_OPTS: '--fail --silent --show-error --max-time 300 --output /dev/null --write-out HTTP_%{http_code}\n'
+  #
+  # Da fine dicembre 2026 i lavori con un orario partono dalle app stesse, all'ora giusta: gli avvii programmati di GitHub arrivavano
+  # da 4 a 7 ore dopo. Gli `schedule:` qui sotto restano come riserva: se il giro e' gia' stato fatto l'app risponde 200
+  # senza rifarlo. Un avvio a mano invece deve girare comunque, e lo dice con l'intestazione x-voler-forza.
+  CURL_OPTS: '--fail --silent --show-error --max-time 300 --output /dev/null --write-out HTTP_%{http_code}\n ${{ github.event_name == ''workflow_dispatch'' && ''-H x-voler-forza:1'' || '''' }}'
+  FORZA: ${{ github.event_name == 'workflow_dispatch' && '-H x-voler-forza:1' || '' }}
 
 jobs:
   # ═══════════════════════════════════════════════════════════════════════
@@ -421,13 +426,13 @@ jobs:
               "${{ secrets.ST_DEPLOY_URL }}/api/cron/signal-ingestion?mode=proactive"
 
   # ═══════════════════════════════════════════════════════════════════════
-  # Every 6h — signal ingestion FULL + ET visit ingest
+  # Daily 04:00 UTC — signal ingestion FULL (una volta al giorno dal 2026-12-28); every 6h — ET visit ingest
   # ═══════════════════════════════════════════════════════════════════════
   st-signal-ingestion-full:
     needs: st-cron-preflight
     if: >-
       (github.event_name == 'workflow_dispatch' && (github.event.inputs.job == 'st-signal-ingestion-full' || github.event.inputs.job == 'all'))
-      || (github.event.schedule == '0 */6 * * *'
+      || (github.event.schedule == '0 4 * * *'
           && needs.st-cron-preflight.outputs.all != 'true'
           && !contains(fromJson(needs.st-cron-preflight.outputs.paused), 'signals'))
     runs-on: ubuntu-latest
@@ -864,7 +869,7 @@ jobs:
             for giro in 1 2 3 4 5; do
               # Qui il corpo serve (projectsRemaining), quindi niente CURL_OPTS, che lo butta via. Resta nella variabile:
               # non si stampa mai, si stampa solo il numero.
-              risposta=$(curl --fail --silent --show-error --max-time 300 -X POST \
+              risposta=$(curl --fail --silent --show-error --max-time 300 ${FORZA} -X POST \
                 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
                 "${{ secrets.BT_DEPLOY_URL }}/api/cron/observed-relations") || exit 1
               restanti=$(printf '%s' "$risposta" | jq -r '.projectsRemaining // 0' 2>/dev/null) || { echo "risposta non leggibile"; exit 1; }
